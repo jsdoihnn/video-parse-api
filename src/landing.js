@@ -79,7 +79,7 @@ curl "${base}/llms.txt"</code></pre>
     <tr><th>收款地址</th><td><code>${payTo}</code></td></tr>
   </table>
 
-  <div class="foot">
+  <div class="foot">GitHub: <a href="https://github.com/jsdoihnn/video-parse-api">jsdoihnn/video-parse-api</a> · Listed on <a href="https://agent402.tools">agent402.tools</a><br/>
     VideoParse API · 只解析公开内容，不存储视频文件 · <a href="/llms.txt">llms.txt</a> · <a href="/healthz">healthz</a>
   </div>
 </div>

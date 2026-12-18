@@ -2,7 +2,9 @@
 
 给 AI Agent 用的**短视频解析 API**：贴一个抖音 / TikTok 分享链接，返回标题、文案、标签、作者、无水印视频地址、封面、音乐和互动数据。
 
-**线上地址（已部署）**：https://video-parse-api.videoparseapi.workers.dev （`/healthz` 健康检查、`/llms.txt` 给 Agent 的说明书）
+**线上地址（已部署）**：https://video-parse-api.videoparseapi.workers.dev （`/healthz` 健康检查、`/llms.txt` 给 Agent 的说明书、`/.well-known/x402` 机器可读清单）
+
+**源码仓库**：https://github.com/jsdoihnn/video-parse-api · **已上架目录**：https://agent402.tools
 
 **收费方式**：x402 协议按次收 **USDT（TRON / TRC20 主网）**。不需要注册、不需要 API Key、不需要接支付通道——**只需要一个 TRON 收款地址（`T` 开头）**。Agent 请求 → 返回 HTTP 402 带价格和你的地址 → Agent 自动付 USDT（TRC20）→ 重试拿到数据。钱直接进你的 TRON 钱包，不用换链、不用提现到别的网络。
 

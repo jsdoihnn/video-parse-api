@@ -24,6 +24,8 @@ function buildLlmsTxt(origin, env) {
 > Pay-per-call short-video parser API for AI agents. No account, no API key. Pay in USDT (TRC-20) on TRON via x402 (HTTP 402).
 
 Base URL: ${origin}
+Source code: https://github.com/jsdoihnn/video-parse-api
+Listed on: https://agent402.tools (x402 seller directory)
 Network: ${env.X402_NETWORK || "tron:728126428"} (TRON mainnet, USDT TRC-20)
 Token contract: TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t (USDT, 6 decimals)
 Receiving wallet: ${env.PAY_TO}

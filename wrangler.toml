@@ -1,0 +1,19 @@
+name = "video-parse-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# 收款地址：TRON（TRC20）钱包地址，x402 结算的 USDT 直接进这个地址
+[vars]
+PAY_TO = "TC42qSoDnNPRLtovTyWAB5k5a2X8WmRwMF"
+X402_NETWORK = "tron:728126428"
+FACILITATOR_URL = "https://facilitator.bankofai.io"
+
+# 免费试用额度（每 IP 每天 5 次）按 IP 精确计数
+[[kv_namespaces]]
+binding = "TRIAL"
+id = "c071b254494b45899b0439bb70ca4cf0"
+
+[observability]
+enabled = true

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>收益看板 · VideoParse</title>
+<style>
+  :root { --bg:#070c14; --card:#0d1626; --line:#1b2a42; --txt:#e9f0fa; --muted:#7f93ae; --green:#35e39b; --green2:#1fb67a; --blue:#5aa9ff; --red:#ff6b6b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { background:radial-gradient(600px 300px at 85% -10%, #12315a66, transparent), var(--bg); color:var(--txt); font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; padding:16px 16px 14px; overflow-y:auto; }
+  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .brand { font-size:12px; letter-spacing:.12em; color:var(--muted); }
+  .brand b { color:var(--green); font-weight:600; }
+  .live { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 2.4s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .hero { background:linear-gradient(160deg,#0e1a2e,#0a1322); border:1px solid var(--line); border-radius:14px; padding:16px 16px 14px; margin-bottom:10px; }
+  .hero .lbl { font-size:12px; color:var(--muted); }
+  .hero .num { font-size:40px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.15; margin-top:4px; color:var(--green); word-break:break-all; }
+  .hero .num small { font-size:14px; color:var(--muted); font-weight:500; margin-left:4px; }
+  .hero .addr { margin-top:8px; font-size:11px; color:var(--muted); display:flex; justify-content:space-between; gap:8px; }
+  .mono { font-family: ui-monospace, Consolas, Menlo, monospace; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .cell { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 13px; }
+  .cell .lbl { font-size:11px; color:var(--muted); }
+  .cell .val { font-size:21px; font-weight:650; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .cell .val small { font-size:11px; color:var(--muted); font-weight:400; margin-left:3px; }
+  .cell .sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 13px 10px; margin-bottom:10px; }
+  .panel h3 { margin:0 0 10px; font-size:12px; font-weight:500; color:var(--muted); }
+  .chart { display:flex; align-items:flex-end; gap:6px; height:74px; }
+  .bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px; }
+  .bar-wrap .bar { width:100%; border-radius:4px 4px 2px 2px; background:linear-gradient(180deg,var(--green),var(--green2)); min-height:2px; opacity:.9; }
+  .bar-wrap.zero .bar { background:#1d2c44; }
+  .bar-wrap .lb { font-size:9.5px; color:var(--muted); }
+  .list { max-height:190px; overflow-y:auto; }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #182538; font-size:12px; }
+  .row:last-child { border-bottom:none; }
+  .row .l { color:var(--muted); }
+  .row .r { color:var(--green); font-weight:600; font-variant-numeric:tabular-nums; }
+  .empty { color:var(--muted); font-size:12px; text-align:center; padding:14px 0; }
+  .foot { display:flex; align-items:center; justify-content:space-between; font-size:11px; color:var(--muted); margin-top:4px; }
+  button { background:#13233a; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:4px 10px; font-size:11px; cursor:pointer; }
+  button:hover { border-color:var(--green); color:var(--green); }
+  .setup { background:var(--card); border:1px dashed #2a4466; border-radius:12px; padding:18px 14px; text-align:center; }
+  .setup h2 { font-size:15px; margin:0 0 8px; }
+  .setup p { font-size:12px; color:var(--muted); margin:4px 0; line-height:1.7; }
+  .setup code { color:var(--blue); background:#0a1422; padding:1px 5px; border-radius:4px; }
+  .err { background:#3a1518; border:1px solid #6b2a2f; color:#ffb4b4; border-radius:8px; padding:6px 10px; font-size:11px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">VIDEOPARSE · <b>收益看板</b></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">连接中…</span></div>
+  </div>
+  <div id="errBox"></div>
+  <div id="main"><div class="empty">加载中…</div></div>
+
+<script>
+const fmt = (n) => (Math.round((n || 0) * 1e6) / 1e6).toString();
+const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const timeStr = (ts) => { const d = new Date(ts * 1000); const p = (n) => String(n).padStart(2, "0"); return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+let countdown = 30;
+
+function render(d) {
+  const main = document.getElementById("main");
+  const errBox = document.getElementById("errBox");
+  errBox.innerHTML = "";
+
+  if (!d) { main.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+
+  if (d.stale) {
+    render(d.stale);
+    document.getElementById("errBox").innerHTML = `<div class="err">刷新失败（${esc(d.error || "")}），显示的是上次数据</div>`;
+    return;
+  }
+  if (!d.ok) {
+    main.innerHTML = `<div class="err">数据刷新失败：${esc(d.error || "未知错误")}</div>`;
+    return;
+  }
+  if (!d.configured) {
+    main.innerHTML = `<div class="setup">
+      <h2>还差一个收款地址</h2>
+      <p>把 TRON（TRC20）收款地址（<code>T</code> 开头）填进<br/><code>dashboard/config.json</code> 的 <code>address</code></p>
+      <p>或填进 <code>wrangler.toml</code> 的 <code>PAY_TO</code>，保存后这里 30 秒内自动更新。</p>
+    </div>`;
+    return;
+  }
+
+  const maxDay = Math.max(0.000001, ...d.days.map((x) => x.amount));
+  const bars = d.days.map((x) => {
+    const h = x.amount > 0 ? Math.max(6, Math.round((x.amount / maxDay) * 58)) : 2;
+    return `<div class="bar-wrap ${x.amount > 0 ? "" : "zero"}" title="${x.date}：${fmt(x.amount)} USDT">
+      <div class="bar" style="height:${h}px"></div><div class="lb">${x.label}</div></div>`;
+  }).join("");
+
+  const rows = (d.recent || []).map((t) => `<div class="row">
+      <span class="l">${timeStr(t.ts)} · <span class="mono">${short(t.from)}</span></span>
+      <span class="r">+${fmt(t.amount)} USDT</span>
+    </div>`).join("");
+
+  main.innerHTML = `
+    <div class="hero">
+      <div class="lbl">累计收入（USDT）</div>
+      <div class="num">$ ${fmt(d.total_received)}<small>≈ ${d.total_count} 笔</small></div>
+      <div class="addr"><span class="mono">${short(d.address)}</span><span>${esc(d.network)} · ${esc(d.token)}</span></div>
+    </div>
+    <div class="grid2">
+      <div class="cell"><div class="lbl">今日收入</div><div class="val">$ ${fmt(d.today_received)}</div><div class="sub">今日 ${d.today_count} 笔</div></div>
+      <div class="cell"><div class="lbl">钱包 USDT 余额</div><div class="val">${d.balance === null ? "—" : "$ " + fmt(d.balance)}</div><div class="sub">TRON 链${d.trx_balance != null ? " · " + fmt(d.trx_balance) + " TRX" : ""}</div></div>
+    </div>
+    <div class="panel"><h3>近 7 天收入</h3><div class="chart">${bars}</div></div>
+    <div class="panel"><h3>最近入账</h3><div class="list">${rows || '<div class="empty">还没有入账，等待第一笔 Agent 付款…</div>'}</div></div>
+    <div class="foot">
+      <span id="upd">更新于 ${new Date(d.updated_at).toLocaleTimeString("zh-CN", { hour12: false })}</span>
+      <span><button onclick="load(true)">立即刷新</button></span>
+    </div>`;
+}
+
+async function load(force) {
+  try {
+    const res = await fetch("/api/summary" + (force ? "?force=1" : ""), { cache: "no-store" });
+    const d = await res.json();
+    render(d);
+    document.getElementById("liveTxt").textContent = "实时 · " + countdown + "s 后刷新";
+    document.getElementById("dot").style.background = d.ok ? "#35e39b" : "#ff6b6b";
+  } catch (e) {
+    document.getElementById("liveTxt").textContent = "看板服务未连接";
+    document.getElementById("dot").style.background = "#ff6b6b";
+  }
+}
+
+load(true);
+setInterval(() => { countdown--; if (countdown <= 0) { countdown = 30; load(false); } else { document.getElementById("liveTxt").textContent = "实时 · " + countdown + "s 后刷新"; } }, 1000);
+</script>
+</body>
+</html>

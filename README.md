@@ -101,6 +101,11 @@ npm run check      # 跑解析器自测（真实请求三个平台）
 
 ## 五、上线后的"自动推广"清单（一次性做完，长期有效）
 
+- ✅ **已提交 agent402.tools 卖家目录**（2026-12-18）：`POST https://agent402.tools/api/index/register` 提交 origin `https://video-parse-api.videoparseapi.workers.dev`，返回 `listed: true, toolCount: 4, networks: ["tron:728126428"], routable: true, health: 1`。该目录爬虫每 30 分钟重新读 `/.well-known/x402` 探活。
+- ✅ **已提供 `/.well-known/x402` 清单**：列出 `/parse /text /audio /hot` 四个路由的 x402 accepts（TRON USDT-TRC20、价格、收款地址），任何 x402 目录爬虫可直接读取收录。
+- ⬜ **GitHub 开源仓库**：本地已 `git init` 并提交（main 分支），等 GitHub 登录后创建仓库并 push。
+- ⬜ **其余目录**：payapi.market 目录当前只支持 Base / Solana / Algorand / Polygon 结算，不支持 TRON，暂无法上架。
+
 代码里已经带好了 x402 Bazaar 发现扩展（每个付费路由的 402 响应里都有输入输出 schema，TRON 案列同样附带）。注意：Base 生态的 Bazaar 目录主要收录 Base 网络资产，本服务当前只收 TRON USDT，能不能被它们收录不确定，所以推广以以下渠道为主：
 
 1. **Bank of AI / TRON x402 生态**：文档站 https://docs.bankofai.io/ 及其 GitHub（BofAI/x402），把本服务作为 TRON 收款示例提交 issue / PR；同时向你用的 facilitator 询问是否有服务目录。
